@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>X-EduManage | Quản lý trung tâm Anh ngữ</title>
+<style>
+:root{
+  --blue:#2563eb;--link:#2563eb;--bg:#f4f7fb;--surface:#fff;--surface2:#fafbfc;
+  --border:#e5e7eb;--border2:#e8edf4;--line:#edf0f5;--text:#1e293b;--muted:#64748b;
+  --nav:#475569;--active:#eff6ff;--ok-bg:#dcfce7;--ok:#15803d;--warn-bg:#fef3c7;--warn:#92400e;
+  --err-bg:#fee2e2;--err:#b91c1c;
+  --good:#16a34a;--input:#dbe2ea;--faint:#94a3b8;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --link:#60a5fa;--bg:#0f172a;--surface:#1e293b;--surface2:#182235;--border:#334155;--border2:#334155;
+    --line:#2b3a52;--text:#e2e8f0;--muted:#94a3b8;--nav:#cbd5e1;--active:#1e3a8a;
+    --ok-bg:#14532d;--ok:#86efac;--warn-bg:#78350f;--warn:#fde68a;--err-bg:#7f1d1d;--err:#fca5a5;
+    --good:#4ade80;--input:#475569;--faint:#64748b;
+  }
+}
+:root[data-theme="dark"]{
+  --link:#60a5fa;--bg:#0f172a;--surface:#1e293b;--surface2:#182235;--border:#334155;--border2:#334155;
+  --line:#2b3a52;--text:#e2e8f0;--muted:#94a3b8;--nav:#cbd5e1;--active:#1e3a8a;
+  --ok-bg:#14532d;--ok:#86efac;--warn-bg:#78350f;--warn:#fde68a;--err-bg:#7f1d1d;--err:#fca5a5;
+  --good:#4ade80;--input:#475569;--faint:#64748b;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--surface);padding:22px 15px;border-right:1px solid var(--border);flex-shrink:0}
+.logo{font-size:22px;font-weight:800;color:var(--link);padding:10px}
+.logo small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.menu-label{font-size:11px;color:var(--faint);font-weight:bold;margin:25px 10px 10px}
+.nav button{width:100%;border:0;background:transparent;text-align:left;padding:12px;border-radius:9px;margin:2px 0;cursor:pointer;color:var(--nav);font-size:14px}
+.nav button:hover,.nav button.active{background:var(--active);color:var(--link);font-weight:bold}
+.main{flex:1;min-width:0}
+.topbar{height:72px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:12px}
+.topbar strong{font-size:17px}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.profile{font-size:13px;color:var(--muted)}
+.content{padding:28px;max-width:1500px;margin:auto}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{color:var(--muted);font-size:13px}
+button.primary{background:#2563eb;color:#fff;border:0;padding:10px 15px;border-radius:8px;cursor:pointer;font-size:13px}
+button.primary:hover{background:#1d4ed8}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--input);padding:10px 15px;border-radius:8px;cursor:pointer;font-size:13px}
+button.ghost:hover{background:var(--surface2)}
+button.sm{padding:6px 10px;font-size:12px;border-radius:6px}
+button.danger{background:transparent;color:var(--err);border:1px solid var(--err);padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:13px;padding:20px}
+.stat-label{font-size:13px;color:var(--muted)}
+.stat-value{font-size:28px;font-weight:bold;margin:12px 0 5px}
+.stat-note{font-size:12px;color:var(--good)}
+.columns{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+.card h3{margin:0 0 18px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;background:var(--surface2)}
+.status{padding:5px 9px;border-radius:20px;font-size:11px;background:var(--ok-bg);color:var(--ok);display:inline-block;white-space:nowrap}
+.status.pending{background:var(--warn-bg);color:var(--warn)}
+.status.overdue{background:var(--err-bg);color:var(--err)}
+.page{display:none}.page.active{display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+input,select{padding:10px;border:1px solid var(--input);border-radius:8px;font-size:13px;background:var(--surface);color:var(--text)}
+.list{padding:0;list-style:none;margin:0}
+.list li{padding:14px 0;border-bottom:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.list span{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:22px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+.modal h3{margin:0 0 14px}
+.modal label{display:block;font-size:12px;color:var(--muted);margin:11px 0 5px}
+.modal input,.modal select{width:100%}
+.modal .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.err{color:#dc2626;font-size:12px;margin-top:6px;min-height:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#172554;color:#fff;padding:11px 16px;border-radius:9px;font-size:13px;display:none;z-index:30;max-width:90%}
+.toast.show{display:block}
+.chart-box{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:130px 1fr 95px;gap:10px;align-items:center;font-size:12px}
+.bar-track{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue);border-radius:999px;transition:width .25s}
+.course-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.course-card p{color:var(--muted);font-size:13px;margin:6px 0 12px}
+.course-card b{font-size:16px;color:var(--link)}
+.course-foot{display:flex;gap:6px;margin-top:14px}
+@media(max-width:1000px){.course-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:850px){
+ .sidebar{width:210px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .columns{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .layout{display:block}
+ .sidebar{width:100%;padding:10px;border-right:0;border-bottom:1px solid var(--border)}
+ .logo{padding:8px}
+ .nav{display:flex;overflow-x:auto;gap:5px}
+ .menu-label{display:none}
+ .nav button{white-space:nowrap;width:auto;font-size:12px}
+ .topbar{height:auto;min-height:58px;padding:10px 15px}
+ .content{padding:17px}
+ .stats,.course-grid{grid-template-columns:1fr;gap:9px}
+ .card{padding:14px}
+ .stat-value{font-size:23px}
+ h1{font-size:21px}
+ table{min-width:620px}
+ .table-wrap{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="logo">X-EduManage<small>ENGLISH CENTER MANAGEMENT</small></div>
+ <div class="menu-label">TỔNG QUAN</div>
+ <nav class="nav">
+  <button class="active" onclick="showPage('dashboard',this)">▦ Tổng quan</button>
+  <button onclick="showPage('students',this)">♙ Học viên</button>
+  <button onclick="showPage('teachers',this)">♧ Giảng viên</button>
+  <button onclick="showPage('classes',this)">▤ Lớp học</button>
+  <button onclick="showPage('courses',this)">▣ Khóa học</button>
+  <button onclick="showPage('schedule',this)">◷ Lịch học</button>
+  <button onclick="showPage('attendance',this)">✓ Điểm danh</button>
+  <button onclick="showPage('homework',this)">✎ Bài tập</button>
+  <button onclick="showPage('tuition',this)">₫ Học phí</button>
+  <button onclick="showPage('reports',this)">▥ Báo cáo</button>
+ </nav>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <strong id="topTitle">Tổng quan</strong>
+  <div class="topbar-right">
+   <button class="ghost sm" id="themeBtn" onclick="toggleTheme()">🌓 Giao diện</button>
+   <button class="ghost sm" onclick="resetDemoData()">↺ Đặt lại mẫu</button>
+   <div class="profile">Quản trị viên　● Đang hoạt động</div>
+  </div>
+ </header>
+ <div class="content">
+
+ <section class="page active" id="dashboard">
+  <div class="heading">
+   <div><h1>Xin chào, Quản trị viên!</h1><div class="subtitle">Tổng quan hoạt động trung tâm Anh ngữ X-EduManage.</div></div>
+   <button class="primary" onclick="showPage('students');openStudentModal()">+ Thêm học viên</button>
+  </div>
+  <div class="stats">
+   <div class="card"><div class="stat-label">Tổng học viên</div><div class="stat-value" id="dashStudents">0</div><div class="stat-note">↑ 12% so với tháng trước</div></div>
+   <div class="card"><div class="stat-label">Giảng viên</div><div class="stat-value" id="dashTeachers">0</div><div class="stat-note">Đang giảng dạy</div></div>
+   <div class="card"><div class="stat-label">Lớp đang hoạt động</div><div class="stat-value" id="dashClasses">0</div><div class="stat-note">Trong học kỳ hiện tại</div></div>
+   <div class="card"><div class="stat-label">Doanh thu đã thu</div><div class="stat-value" id="dashRevenue">0đ</div><div class="stat-note">Cập nhật theo phiếu thu</div></div>
+  </div>
+  <div class="columns">
+   <div class="card"><h3>Học viên mới gần đây</h3>
+    <div class="table-wrap"><table><thead><tr><th>Học viên</th><th>Khóa học</th><th>Trạng thái</th></tr></thead>
+    <tbody id="recentStudents"></tbody></table></div>
+   </div>
+   <div class="card"><h3>Lịch hoạt động</h3><ul class="list" id="dashSchedule"></ul></div>
+  </div>
+ </section>
+
+ <section class="page" id="students">
+  <div class="heading"><div><h1>Quản lý học viên</h1><div class="subtitle">Danh sách, đăng ký khóa học và trạng thái học viên.</div></div><button class="primary" onclick="openStudentModal()">+ Thêm học viên</button></div>
+  <div class="card">
+   <div class="actions">
+    <input id="studentSearch" placeholder="Tìm tên, mã hoặc email..." oninput="renderStudents()">
+    <select id="studentStatusFilter" onchange="renderStudents()">
+     <option value="">Tất cả trạng thái</option>
+     <option value="Đang học">Đang học</option>
+     <option value="Chờ xếp lớp">Chờ xếp lớp</option>
+     <option value="Mới đăng ký">Mới đăng ký</option>
+    </select>
+   </div>
+   <div class="table-wrap"><table><thead><tr><th>Mã HV</th><th>Họ và tên</th><th>Email</th><th>Khóa học</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="studentTable"></tbody></table></div>
+  </div>
+ </section>
+
+ <section class="page" id="teachers">
+  <div class="heading"><div><h1>Quản lý giảng viên</h1><div class="subtitle">Thông tin đội ngũ giảng dạy.</div></div><button class="primary" onclick="openTeacherModal()">+ Thêm giảng viên</button></div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>Mã GV</th><th>Họ tên</th><th>Chuyên môn</th><th>Lớp phụ trách</th><th>Thao tác</th></tr></thead><tbody id="teacherTable"></tbody></table></div></div>
+ </section>
+
+ <section class="page" id="classes">
+  <div class="heading"><div><h1>Quản lý lớp học</h1><div class="subtitle">Theo dõi các lớp đang mở.</div></div><button class="primary" onclick="openClassModal()">+ Tạo lớp</button></div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>Mã lớp</th><th>Tên lớp</th><th>Giảng viên</th><th>Sĩ số</th><th>Phòng</th><th>Thao tác</th></tr></thead><tbody id="classTable"></tbody></table></div></div>
+ </section>
+
+ <section class="page" id="courses">
+  <div class="heading"><div><h1>Quản lý khóa học</h1><div class="subtitle">Danh mục chương trình đào tạo và học phí.</div></div><button class="primary" onclick="openCourseModal()">+ Thêm khóa học</button></div>
+  <div class="course-grid" id="courseGrid"></div>
+ </section>
+
+ <section class="page" id="schedule">
+  <div class="heading"><div><h1>Lịch học</h1><div class="subtitle">Lịch giảng dạy và học tập.</div></div><button class="primary" onclick="openScheduleModal()">+ Thêm lịch học</button></div>
+  <div class="card"><ul class="list" id="scheduleList"></ul></div>
+ </section>
+
+ <section class="page" id="attendance">
+  <div class="heading"><div><h1>Điểm danh</h1><div class="subtitle">Theo dõi chuyên cần của học viên theo lớp và ngày.</div></div><button class="primary" onclick="saveAttendance()">Lưu điểm danh</button></div>
+  <div class="card">
+   <div class="actions">
+    <select id="attClass" onchange="renderAttendance()"></select>
+    <input type="date" id="attDate" onchange="renderAttendance()">
+   </div>
+   <div class="table-wrap"><table><thead><tr><th>Mã HV</th><th>Học viên</th><th>Khóa học</th><th>Trạng thái</th></tr></thead><tbody id="attendanceTable"></tbody></table></div>
+  </div>
+ </section>
+
+ <section class="page" id="homework">
+  <div class="heading"><div><h1>Bài tập và kết quả</h1><div class="subtitle">Quản lý bài tập, bài kiểm tra và tiến độ chấm.</div></div><button class="primary" onclick="openHomeworkModal()">+ Giao bài tập</button></div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>Bài tập</th><th>Lớp</th><th>Hạn nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="homeworkTable"></tbody></table></div></div>
+ </section>
+
+ <section class="page" id="tuition">
+  <div class="heading"><div><h1>Quản lý học phí</h1><div class="subtitle">Theo dõi khoản thu và xác nhận thanh toán học phí.</div></div></div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>Học viên</th><th>Khoản thu</th><th>Số tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="tuitionTable"></tbody></table></div></div>
+ </section>
+
+ <section class="page" id="reports">
+  <div class="heading"><div><h1>Báo cáo thống kê</h1><div class="subtitle">Tổng hợp tình hình hoạt động và doanh thu trung tâm.</div></div></div>
+  <div class="stats">
+   <div class="card"><div class="stat-label">Tổng học viên</div><div class="stat-value" id="repStudents">0</div></div>
+   <div class="card"><div class="stat-label">Lớp học</div><div class="stat-value" id="repClasses">0</div></div>
+   <div class="card"><div class="stat-label">Doanh thu đã thu</div><div class="stat-value" id="repRevenue">0đ</div></div>
+   <div class="card"><div class="stat-label">Tỷ lệ chuyên cần</div><div class="stat-value" id="repAttendance">94%</div></div>
+  </div>
+  <div class="columns">
+   <div class="card"><h3>Doanh thu học phí theo khóa học</h3><div class="chart-box" id="revenueChart"></div></div>
+   <div class="card"><h3>Hiệu quả hoạt động</h3><p id="reportSummary"></p></div>
+  </div>
+ </section>
+
+ </div>
+</main>
+</div>
+
+<!-- Generic Modal -->
+<div class="overlay" id="modalOverlay">
+ <div class="modal" role="dialog" aria-modal="true">
+  <h3 id="modalTitle"></h3>
+  <div id="modalBody"></div>
+  <div class="err" id="modalErr"></div>
+  <div class="btns">
+   <button class="ghost" onclick="closeModal()">Hủy</button>
+   <button class="primary" id="modalSaveBtn">Lưu</button>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'x_edumanage_v1_data';
+const THEME_KEY = 'x_edumanage_theme';
+let toastTimer, currentSaveHandler = null;
+
+const DEFAULT_DATA = {
+  students: [
+    {id:'HV001', name:'Nguyễn Minh Anh', email:'minhanh@email.com', course:'IELTS Foundation', status:'Đang học'},
+    {id:'HV002', name:'Trần Hoàng Nam', email:'hoangnam@email.com', course:'Giao tiếp cơ bản', status:'Đang học'},
+    {id:'HV003', name:'Lê Thu Hà', email:'thuha@email.com', course:'TOEIC 600+', status:'Chờ xếp lớp'}
+  ],
+  teachers: [
+    {id:'GV001', name:'Nguyễn Văn An', major:'IELTS', className:'IELTS Foundation'},
+    {id:'GV002', name:'Trần Thị Mai', major:'Giao tiếp', className:'Giao tiếp cơ bản'}
+  ],
+  classes: [
+    {id:'L001', name:'IELTS Foundation', teacher:'Nguyễn Văn An', enrolled:18, capacity:20, room:'A01'},
+    {id:'L002', name:'Giao tiếp cơ bản', teacher:'Trần Thị Mai', enrolled:15, capacity:20, room:'B02'}
+  ],
+  courses: [
+    {id:'C001', name:'IELTS Foundation', duration:'3 tháng · 36 buổi', fee:4500000},
+    {id:'C002', name:'TOEIC 600+', duration:'2 tháng · 24 buổi', fee:3200000},
+    {id:'C003', name:'Giao tiếp cơ bản', duration:'3 tháng · 30 buổi', fee:3000000},
+    {id:'C004', name:'Tiếng Anh thiếu nhi', duration:'4 tháng · 40 buổi', fee:3800000}
+  ],
+  schedules: [
+    {id:'SC01', day:'Thứ 2', course:'IELTS Foundation', time:'08:00 – 09:30', room:'Phòng A01'},
+    {id:'SC02', day:'Thứ 3', course:'Giao tiếp cơ bản', time:'14:00 – 15:30', room:'Phòng B02'},
+    {id:'SC03', day:'Thứ 4', course:'TOEIC 600+', time:'18:00 – 19:30', room:'Phòng A03'},
+    {id:'SC04', day:'Thứ 6', course:'Tiếng Anh thiếu nhi', time:'16:00 – 17:30', room:'Phòng C01'}
+  ],
+  homework: [
+    {id:'HW01', title:'Listening Unit 1', className:'IELTS Foundation', due:'10/12/2026', status:'Đã giao'},
+    {id:'HW02', title:'Speaking Practice', className:'Giao tiếp cơ bản', due:'12/12/2026', status:'Đang chấm'}
+  ],
+  tuition: [
+    {id:'HP01', student:'Nguyễn Minh Anh', course:'IELTS Foundation', amount:4500000, paid:true},
+    {id:'HP02', student:'Trần Hoàng Nam', course:'Giao tiếp cơ bản', amount:3000000, paid:false},
+    {id:'HP03', student:'Lê Thu Hà', course:'TOEIC 600+', amount:3200000, paid:false}
+  ],
+  attendance: {}
+};
+
+let db = loadData();
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed);
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveData(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
+  renderAll();
+}
+
+function resetDemoData(){
+  if(!confirm('Khôi phục toàn bộ dữ liệu mẫu ban đầu?')) return;
+  db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveData();
+  toast('Đã đặt lại dữ liệu mẫu.');
+}
+
+function formatVND(num){
+  return Number(num || 0).toLocaleString('vi-VN') + 'đ';
+}
+
+function formatCompactVND(num){
+  if(num >= 1000000) return (num / 1000000).toFixed(1).replace('.', ',') + 'M';
+  return formatVND(num);
+}
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  if(!btn){
+    const idx=['dashboard','students','teachers','classes','courses','schedule','attendance','homework','tuition','reports'].indexOf(id);
+    btn=document.querySelectorAll('.nav button')[idx];
+  }
+  if(btn)btn.classList.add('active');
+  const names={dashboard:'Tổng quan',students:'Học viên',teachers:'Giảng viên',classes:'Lớp học',courses:'Khóa học',schedule:'Lịch học',attendance:'Điểm danh',homework:'Bài tập',tuition:'Học phí',reports:'Báo cáo'};
+  document.getElementById('topTitle').textContent=names[id];
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function initTheme(){
+  const saved = localStorage.getItem(THEME_KEY);
+  if(saved === 'dark' || saved === 'light'){
+    document.documentElement.setAttribute('data-theme', saved);
+  }
+}
+
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const isDark = cur === 'dark' || (!cur && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const next = isDark ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem(THEME_KEY, next);
+  toast(next === 'dark' ? 'Đã bật giao diện Tối.' : 'Đã bật giao diện Sáng.');
+}
+
+function openModal(title, fieldsHtml, onSave){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = fieldsHtml;
+  document.getElementById('modalErr').textContent = '';
+  currentSaveHandler = onSave;
+  document.getElementById('modalSaveBtn').onclick = onSave;
+  document.getElementById('modalOverlay').classList.add('open');
+  const firstInput = document.querySelector('#modalBody input, #modalBody select');
+  if(firstInput) firstInput.focus();
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  currentSaveHandler = null;
+}
+
+function courseOptionsHtml(selected){
+  return db.courses.map(c=>`<option value="${escapeHtml(c.name)}" ${c.name===selected?'selected':''}>${escapeHtml(c.name)} (${formatVND(c.fee)})</option>`).join('');
+}
+
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function nextCode(prefix, list){
+  let max = 0;
+  list.forEach(item=>{
+    const m = String(item.id || '').match(/\d+$/);
+    if(m) max = Math.max(max, parseInt(m[0], 10));
+  });
+  return prefix + String(max + 1).padStart(3, '0');
+}
+
+/* STUDENTS */
+function openStudentModal(id){
+  const st = id ? db.students.find(x=>x.id===id) : null;
+  openModal(st ? 'Sửa học viên' : 'Thêm học viên', `
+    <label for="mName">Họ tên học viên</label>
+    <input id="mName" value="${escapeHtml(st ? st.name : '')}" autocomplete="off">
+    <label for="mEmail">Email học viên</label>
+    <input id="mEmail" type="email" value="${escapeHtml(st && st.email!=='Chưa cập nhật' ? st.email : '')}" autocomplete="off">
+    <label for="mCourse">Khóa học</label>
+    <select id="mCourse">${courseOptionsHtml(st ? st.course : (db.courses[0]?.name || ''))}</select>
+    <label for="mStatus">Trạng thái</label>
+    <select id="mStatus">
+      ${['Mới đăng ký','Đang học','Chờ xếp lớp'].map(s=>`<option ${st?.status===s?'selected':''}>${s}</option>`).join('')}
+    </select>
+  `, ()=>{
+    const name = document.getElementById('mName').value.trim();
+    const email = document.getElementById('mEmail').value.trim() || 'Chưa cập nhật';
+    const course = document.getElementById('mCourse').value;
+    const status = document.getElementById('mStatus').value;
+    if(!name){ document.getElementById('modalErr').textContent = 'Vui lòng nhập họ tên học viên.'; return; }
+    if(st){
+      const oldName = st.name;
+      st.name = name; st.email = email; st.course = course; st.status = status;
+      db.tuition.forEach(t=>{ if(t.student===oldName) t.student = name; });
+      toast('Đã cập nhật học viên ' + name + '.');
+    } else {
+      const newId = nextCode('HV', db.students);
+      db.students.push({id:newId, name, email, course, status});
+      const cObj = db.courses.find(c=>c.name===course);
+      db.tuition.push({
+        id: nextCode('HP', db.tuition),
+        student: name,
+        course,
+        amount: cObj ? cObj.fee : 3000000,
+        paid: false
+      });
+      toast('Đã thêm học viên ' + name + ' và tạo phiếu học phí.');
+    }
+    closeModal();
+    saveData();
+  });
+}
+
+function deleteStudent(id){
+  const st = db.students.find(x=>x.id===id);
+  if(!st || !confirm('Xóa học viên ' + st.name + '?')) return;
+  db.students = db.students.filter(x=>x.id!==id);
+  saveData();
+  toast('Đã xóa học viên ' + st.name + '.');
+}
+
+function renderStudents(){
+  const q = (document.getElementById('studentSearch')?.value || '').toLowerCase().trim();
+  const f = document.getElementById('studentStatusFilter')?.value || '';
+  const filtered = db.students.filter(s=>{
+    const matchQ = !q || [s.id, s.name, s.email, s.course].some(v=>String(v).toLowerCase().includes(q));
+    const matchF = !f || s.status === f;
+    return matchQ && matchF;
+  });
+  document.getElementById('studentTable').innerHTML = filtered.map(s=>{
+    const badgeClass = s.status === 'Đang học' ? 'status' : 'status pending';
+    return `<tr>
+      <td>${escapeHtml(s.id)}</td>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.email)}</td>
+      <td>${escapeHtml(s.course)}</td>
+      <td><span class="${badgeClass}">${escapeHtml(s.status)}</span></td>
+      <td>
+        <button class="ghost sm" onclick="openStudentModal('${escapeHtml(s.id)}')">Sửa</button>
+        <button class="danger" onclick="deleteStudent('${escapeHtml(s.id)}')">Xóa</button>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" style="color:var(--muted)">Không tìm thấy học viên phù hợp.</td></tr>`;
+
+  document.getElementById('recentStudents').innerHTML = db.students.slice(-5).reverse().map(s=>{
+    const badgeClass = s.status === 'Đang học' ? 'status' : 'status pending';
+    return `<tr><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.course)}</td><td><span class="${badgeClass}">${escapeHtml(s.status)}</span></td></tr>`;
+  }).join('');
+}
+
+/* TEACHERS */
+function openTeacherModal(id){
+  const t = id ? db.teachers.find(x=>x.id===id) : null;
+  openModal(t ? 'Sửa giảng viên' : 'Thêm giảng viên', `
+    <label>Họ tên giảng viên</label><input id="mTName" value="${escapeHtml(t?.name||'')}">
+    <label>Chuyên môn</label><input id="mTMajor" value="${escapeHtml(t?.major||'')}" placeholder="VD: IELTS, TOEIC, Giao tiếp">
+    <label>Lớp phụ trách</label><input id="mTClass" value="${escapeHtml(t?.className||'')}" placeholder="VD: IELTS Foundation">
+  `, ()=>{
+    const name = document.getElementById('mTName').value.trim();
+    const major = document.getElementById('mTMajor').value.trim() || 'Tiếng Anh tổng quát';
+    const className = document.getElementById('mTClass').value.trim() || 'Chưa phân công';
+    if(!name){ document.getElementById('modalErr').textContent = 'Vui lòng nhập họ tên giảng viên.'; return; }
+    if(t){ Object.assign(t, {name, major, className}); toast('Đã cập nhật giảng viên ' + name + '.'); }
+    else { db.teachers.push({id:nextCode('GV', db.teachers), name, major, className}); toast('Đã thêm giảng viên ' + name + '.'); }
+    closeModal(); saveData();
+  });
+}
+
+function deleteTeacher(id){
+  const t = db.teachers.find(x=>x.id===id);
+  if(!t || !confirm('Xóa giảng viên ' + t.name + '?')) return;
+  db.teachers = db.teachers.filter(x=>x.id!==id);
+  saveData(); toast('Đã xóa giảng viên.');
+}
+
+function renderTeachers(){
+  document.getElementById('teacherTable').innerHTML = db.teachers.map(t=>`<tr>
+    <td>${escapeHtml(t.id)}</td><td>${escapeHtml(t.name)}</td><td>${escapeHtml(t.major)}</td><td>${escapeHtml(t.className)}</td>
+    <td>
+      <button class="ghost sm" onclick="openTeacherModal('${escapeHtml(t.id)}')">Sửa</button>
+      <button class="danger" onclick="deleteTeacher('${escapeHtml(t.id)}')">Xóa</button>
+    </td>
+  </tr>`).join('');
+}
+
+/* CLASSES */
+function openClassModal(id){
+  const c = id ? db.classes.find(x=>x.id===id) : null;
+  openModal(c ? 'Sửa lớp học' : 'Tạo lớp học', `
+    <label>Tên lớp</label><input id="mCName" value="${escapeHtml(c?.name||'')}">
+    <label>Giảng viên</label><input id="mCTeacher" value="${escapeHtml(c?.teacher||(db.teachers[0]?.name||''))}">
+    <label>Sĩ số hiện tại</label><input id="mCEnrolled" type="number" min="0" value="${c?.enrolled ?? 0}">
+    <label>Sĩ số tối đa</label><input id="mCCap" type="number" min="1" value="${c?.capacity ?? 20}">
+    <label>Phòng học</label><input id="mCRoom" value="${escapeHtml(c?.room||'A01')}">
+  `, ()=>{
+    const name = document.getElementById('mCName').value.trim();
+    const teacher = document.getElementById('mCTeacher').value.trim() || 'Chưa phân công';
+    const enrolled = Math.max(0, parseInt(document.getElementById('mCEnrolled').value, 10) || 0);
+    const capacity = Math.max(1, parseInt(document.getElementById('mCCap').value, 10) || 20);
+    const room = document.getElementById('mCRoom').value.trim() || 'A01';
+    if(!name){ document.getElementById('modalErr').textContent = 'Vui lòng nhập tên lớp học.'; return; }
+    if(c){ Object.assign(c, {name, teacher, enrolled, capacity, room}); toast('Đã cập nhật lớp ' + name + '.'); }
+    else { db.classes.push({id:nextCode('L', db.classes), name, teacher, enrolled, capacity, room}); toast('Đã tạo lớp ' + name + '.'); }
+    closeModal(); saveData();
+  });
+}
+
+function deleteClass(id){
+  const c = db.classes.find(x=>x.id===id);
+  if(!c || !confirm('Xóa lớp học ' + c.name + '?')) return;
+  db.classes = db.classes.filter(x=>x.id!==id);
+  saveData(); toast('Đã xóa lớp học.');
+}
+
+function renderClasses(){
+  document.getElementById('classTable').innerHTML = db.classes.map(c=>`<tr>
+    <td>${escapeHtml(c.id)}</td><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.teacher)}</td>
+    <td>${c.enrolled}/${c.capacity}</td><td>${escapeHtml(c.room)}</td>
+    <td>
+      <button class="ghost sm" onclick="openClassModal('${escapeHtml(c.id)}')">Sửa</button>
+      <button class="danger" onclick="deleteClass('${escapeHtml(c.id)}')">Xóa</button>
+    </td>
+  </tr>`).join('');
+}
+
+/* COURSES */
+function openCourseModal(id){
+  const cr = id ? db.courses.find(x=>x.id===id) : null;
+  openModal(cr ? 'Sửa khóa học' : 'Thêm khóa học', `
+    <label>Tên khóa học</label><input id="mCrName" value="${escapeHtml(cr?.name||'')}">
+    <label>Thời lượng</label><input id="mCrDur" value="${escapeHtml(cr?.duration||'3 tháng · 30 buổi')}">
+    <label>Học phí (VNĐ)</label><input id="mCrFee" type="number" min="0" step="50000" value="${cr?.fee ?? 3000000}">
+  `, ()=>{
+    const name = document.getElementById('mCrName').value.trim();
+    const duration = document.getElementById('mCrDur').value.trim() || '3 tháng';
+    const fee = Math.max(0, parseInt(document.getElementById('mCrFee').value, 10) || 0);
+    if(!name){ document.getElementById('modalErr').textContent = 'Vui lòng nhập tên khóa học.'; return; }
+    if(cr){ Object.assign(cr, {name, duration, fee}); toast('Đã cập nhật khóa học ' + name + '.'); }
+    else { db.courses.push({id:nextCode('C', db.courses), name, duration, fee}); toast('Đã thêm khóa học ' + name + '.'); }
+    closeModal(); saveData();
+  });
+}
+
+function deleteCourse(id){
+  const cr = db.courses.find(x=>x.id===id);
+  if(!cr || !confirm('Xóa khóa học ' + cr.name + '?')) return;
+  db.courses = db.courses.filter(x=>x.id!==id);
+  saveData(); toast('Đã xóa khóa học.');
+}
+
+function renderCourses(){
+  document.getElementById('courseGrid').innerHTML = db.courses.map(cr=>`<div class="card course-card">
+    <h3>${escapeHtml(cr.name)}</h3>
+    <p>${escapeHtml(cr.duration)}</p>
+    <b>${formatVND(cr.fee)}</b>
+    <div class="course-foot">
+      <button class="ghost sm" onclick="openCourseModal('${escapeHtml(cr.id)}')">Sửa</button>
+      <button class="danger" onclick="deleteCourse('${escapeHtml(cr.id)}')">Xóa</button>
+    </div>
+  </div>`).join('');
+}
+
+/* SCHEDULE */
+function openScheduleModal(){
+  openModal('Thêm lịch học', `
+    <label>Thứ / Ngày</label><input id="mScDay" placeholder="VD: Thứ 5">
+    <label>Khóa học / Lớp</label><input id="mScCourse" value="${escapeHtml(db.courses[0]?.name||'')}">
+    <label>Khung giờ</label><input id="mScTime" placeholder="VD: 18:00 – 19:30">
+    <label>Phòng học</label><input id="mScRoom" value="Phòng A01">
+  `, ()=>{
+    const day = document.getElementById('mScDay').value.trim();
+    const course = document.getElementById('mScCourse').value.trim();
+    const time = document.getElementById('mScTime').value.trim() || '18:00 – 19:30';
+    const room = document.getElementById('mScRoom').value.trim() || 'Phòng A01';
+    if(!day || !course){ document.getElementById('modalErr').textContent = 'Vui lòng nhập thứ và khóa học.'; return; }
+    db.schedules.push({id:nextCode('SC', db.schedules), day, course, time, room});
+    closeModal(); saveData(); toast('Đã thêm lịch học.');
+  });
+}
+
+function deleteSchedule(id){
+  db.schedules = db.schedules.filter(s=>s.id!==id);
+  saveData(); toast('Đã xóa lịch học.');
+}
+
+function renderSchedule(){
+  const html = db.schedules.map(s=>`<li>
+    <div>${escapeHtml(s.day)} – ${escapeHtml(s.course)}<span>${escapeHtml(s.time)} · ${escapeHtml(s.room)}</span></div>
+    <button class="danger" onclick="deleteSchedule('${escapeHtml(s.id)}')">Xóa</button>
+  </li>`).join('');
+  document.getElementById('scheduleList').innerHTML = html;
+  document.getElementById('dashSchedule').innerHTML = db.schedules.slice(0,3).map(s=>`<li>
+    <div>${escapeHtml(s.course)} – ${escapeHtml(s.room)}<span>${escapeHtml(s.day)} · ${escapeHtml(s.time)}</span></div>
+  </li>`).join('');
+}
+
+/* ATTENDANCE */
+function initAttendanceControls(){
+  const sel = document.getElementById('attClass');
+  const prev = sel.value;
+  sel.innerHTML = db.classes.map(c=>`<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+  if(prev && [...sel.options].some(o=>o.value===prev)) sel.value = prev;
+  const dt = document.getElementById('attDate');
+  if(!dt.value) dt.value = new Date().toISOString().slice(0,10);
+}
+
+function renderAttendance(){
+  initAttendanceControls();
+  const cls = document.getElementById('attClass').value || '';
+  const date = document.getElementById('attDate').value || 'default';
+  const key = cls + '__' + date;
+  const savedMap = db.attendance[key] || {};
+  document.getElementById('attendanceTable').innerHTML = db.students.map(s=>{
+    const st = savedMap[s.id] || 'Có mặt';
+    return `<tr>
+      <td>${escapeHtml(s.id)}</td>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.course)}</td>
+      <td>
+        <select data-sid="${escapeHtml(s.id)}" class="att-select">
+          ${['Có mặt','Vắng','Muộn'].map(opt=>`<option ${st===opt?'selected':''}>${opt}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function saveAttendance(){
+  const cls = document.getElementById('attClass').value || '';
+  const date = document.getElementById('attDate').value || 'default';
+  const key = cls + '__' + date;
+  const map = {};
+  document.querySelectorAll('.att-select').forEach(el=>{ map[el.dataset.sid] = el.value; });
+  db.attendance[key] = map;
+  saveData();
+  toast('Đã lưu điểm danh ngày ' + date + '.');
+}
+
+/* HOMEWORK */
+function openHomeworkModal(){
+  openModal('Giao bài tập mới', `
+    <label>Tên bài tập</label><input id="mHwTitle" placeholder="VD: Reading Unit 2">
+    <label>Lớp học</label><select id="mHwClass">${db.classes.map(c=>`<option>${escapeHtml(c.name)}</option>`).join('')}</select>
+    <label>Hạn nộp</label><input id="mHwDue" value="20/12/2026">
+    <label>Trạng thái</label><select id="mHwStatus"><option>Đã giao</option><option>Đang chấm</option></select>
+  `, ()=>{
+    const title = document.getElementById('mHwTitle').value.trim();
+    const className = document.getElementById('mHwClass').value;
+    const due = document.getElementById('mHwDue').value.trim() || '20/12/2026';
+    const status = document.getElementById('mHwStatus').value;
+    if(!title){ document.getElementById('modalErr').textContent = 'Vui lòng nhập tên bài tập.'; return; }
+    db.homework.push({id:nextCode('HW', db.homework), title, className, due, status});
+    closeModal(); saveData(); toast('Đã giao bài tập ' + title + '.');
+  });
+}
+
+function toggleHomeworkStatus(id){
+  const hw = db.homework.find(x=>x.id===id);
+  if(!hw) return;
+  hw.status = hw.status === 'Đã giao' ? 'Đang chấm' : 'Đã giao';
+  saveData(); toast('Đã cập nhật trạng thái bài tập.');
+}
+
+function deleteHomework(id){
+  db.homework = db.homework.filter(x=>x.id!==id);
+  saveData(); toast('Đã xóa bài tập.');
+}
+
+function renderHomework(){
+  document.getElementById('homeworkTable').innerHTML = db.homework.map(hw=>{
+    const cls = hw.status === 'Đã giao' ? 'status' : 'status pending';
+    return `<tr>
+      <td>${escapeHtml(hw.title)}</td><td>${escapeHtml(hw.className)}</td><td>${escapeHtml(hw.due)}</td>
+      <td><span class="${cls}">${escapeHtml(hw.status)}</span></td>
+      <td>
+        <button class="ghost sm" onclick="toggleHomeworkStatus('${escapeHtml(hw.id)}')">Đổi trạng thái</button>
+        <button class="danger" onclick="deleteHomework('${escapeHtml(hw.id)}')">Xóa</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* TUITION */
+function toggleTuitionPaid(id){
+  const item = db.tuition.find(x=>x.id===id);
+  if(!item) return;
+  item.paid = !item.paid;
+  saveData();
+  toast(item.paid ? 'Đã xác nhận thanh toán cho ' + item.student + '.' : 'Đã chuyển về chưa thanh toán.');
+}
+
+function renderTuition(){
+  document.getElementById('tuitionTable').innerHTML = db.tuition.map(t=>`<tr>
+    <td>${escapeHtml(t.student)}</td>
+    <td>${escapeHtml(t.course)}</td>
+    <td>${formatVND(t.amount)}</td>
+    <td><span class="status ${t.paid?'':'pending'}">${t.paid?'Đã thanh toán':'Chưa thanh toán'}</span></td>
+    <td>
+      <button class="ghost sm" onclick="toggleTuitionPaid('${escapeHtml(t.id)}')">${t.paid?'Hủy xác nhận':'Xác nhận thanh toán'}</button>
+    </td>
+  </tr>`).join('');
+}
+
+/* DASHBOARD & REPORTS */
+function renderStatsAndReports(){
+  const totalStudents = db.students.length;
+  const totalTeachers = db.teachers.length;
+  const totalClasses = db.classes.length;
+  const paidRevenue = db.tuition.filter(t=>t.paid).reduce((sum,t)=>sum + Number(t.amount||0), 0);
+
+  document.getElementById('dashStudents').textContent = totalStudents.toLocaleString('vi-VN');
+  document.getElementById('dashTeachers').textContent = totalTeachers;
+  document.getElementById('dashClasses').textContent = totalClasses;
+  document.getElementById('dashRevenue').textContent = formatCompactVND(paidRevenue);
+
+  document.getElementById('repStudents').textContent = totalStudents.toLocaleString('vi-VN');
+  document.getElementById('repClasses').textContent = totalClasses;
+  document.getElementById('repRevenue').textContent = formatCompactVND(paidRevenue);
+
+  let present = 0, totalAtt = 0;
+  Object.values(db.attendance).forEach(rec=>{
+    Object.values(rec).forEach(st=>{
+      totalAtt++;
+      if(st === 'Có mặt' || st === 'Muộn') present++;
+    });
+  });
+  const rate = totalAtt > 0 ? Math.round((present / totalAtt) * 100) + '%' : '94%';
+  document.getElementById('repAttendance').textContent = rate;
+
+  const byCourse = {};
+  db.tuition.filter(t=>t.paid).forEach(t=>{
+    byCourse[t.course] = (byCourse[t.course] || 0) + Number(t.amount || 0);
+  });
+  const maxVal = Math.max(1, ...Object.values(byCourse));
+  document.getElementById('revenueChart').innerHTML = Object.keys(byCourse).length
+    ? Object.entries(byCourse).map(([course, val])=>{
+        const pct = Math.round((val / maxVal) * 100);
+        return `<div class="bar-row">
+          <div>${escapeHtml(course)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div style="text-align:right;font-weight:bold">${formatCompactVND(val)}</div>
+        </div>`;
+      }).join('')
+    : '<div style="color:var(--muted);font-size:13px">Chưa có khoản học phí nào được xác nhận thanh toán.</div>';
+
+  const unpaidCount = db.tuition.filter(t=>!t.paid).length;
+  document.getElementById('reportSummary').textContent =
+    `Trung tâm đang có ${totalStudents} học viên, ${totalTeachers} giảng viên và ${totalClasses} lớp học. Tổng học phí đã thu đạt ${formatVND(paidRevenue)} (còn ${unpaidCount} phiếu chờ thanh toán).`;
+}
+
+function renderAll(){
+  renderStudents();
+  renderTeachers();
+  renderClasses();
+  renderCourses();
+  renderSchedule();
+  renderAttendance();
+  renderHomework();
+  renderTuition();
+  renderStatsAndReports();
+}
+
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+document.getElementById('modalOverlay').addEventListener('click', e=>{ if(e.target.id==='modalOverlay') closeModal(); });
+
+initTheme();
+renderAll();
+</script>
+</body>
+</html>
