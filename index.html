@@ -30,17 +30,42 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
-.layout{display:flex;min-height:100vh}
+
+/* LOGIN SCREEN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#0f172a 100%)}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:440px;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+.login-brand{text-align:center;margin-bottom:20px}
+.login-brand h2{margin:0;font-size:26px;color:var(--link);font-weight:800}
+.login-brand p{margin:6px 0 0;font-size:12px;color:var(--muted);letter-spacing:.5px}
+.role-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px;background:var(--bg);padding:5px;border-radius:10px}
+.role-tab{border:0;background:transparent;padding:9px 4px;border-radius:7px;font-size:12px;color:var(--muted);cursor:pointer;font-weight:600}
+.role-tab.active{background:var(--surface);color:var(--link);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.login-field{margin-bottom:13px}
+.login-field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.login-field input{width:100%;padding:11px;border:1px solid var(--input);border-radius:8px;font-size:14px;background:var(--surface);color:var(--text)}
+.login-btn{width:100%;background:#2563eb;color:#fff;border:0;padding:12px;border-radius:9px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:4px}
+.login-btn:hover{background:#1d4ed8}
+.demo-box{margin-top:16px;padding:12px;background:var(--surface2);border:1px dashed var(--border);border-radius:10px;font-size:12px;color:var(--muted)}
+.demo-box strong{color:var(--text);display:block;margin-bottom:6px}
+.quick-roles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.quick-roles button{background:var(--surface);border:1px solid var(--input);color:var(--text);padding:7px 8px;border-radius:7px;font-size:11px;cursor:pointer;text-align:left}
+.quick-roles button:hover{border-color:var(--link);color:var(--link)}
+
+/* MAIN APP */
+.layout{display:none;min-height:100vh}
+.layout.ready{display:flex}
 .sidebar{width:250px;background:var(--surface);padding:22px 15px;border-right:1px solid var(--border);flex-shrink:0}
 .logo{font-size:22px;font-weight:800;color:var(--link);padding:10px}
 .logo small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
-.menu-label{font-size:11px;color:var(--faint);font-weight:bold;margin:25px 10px 10px}
+.role-pill{display:inline-block;margin:4px 10px 0;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:bold;background:var(--active);color:var(--link)}
+.menu-label{font-size:11px;color:var(--faint);font-weight:bold;margin:20px 10px 10px}
 .nav button{width:100%;border:0;background:transparent;text-align:left;padding:12px;border-radius:9px;margin:2px 0;cursor:pointer;color:var(--nav);font-size:14px}
 .nav button:hover,.nav button.active{background:var(--active);color:var(--link);font-weight:bold}
+.nav button.hidden{display:none}
 .main{flex:1;min-width:0}
 .topbar{height:72px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:12px}
 .topbar strong{font-size:17px}
-.topbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .profile{font-size:13px;color:var(--muted)}
 .content{padding:28px;max-width:1500px;margin:auto}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:24px}
@@ -96,7 +121,7 @@ input,select{padding:10px;border:1px solid var(--input);border-radius:8px;font-s
  .columns{grid-template-columns:1fr}
 }
 @media(max-width:600px){
- .layout{display:block}
+ .layout.ready{display:block}
  .sidebar{width:100%;padding:10px;border-right:0;border-bottom:1px solid var(--border)}
  .logo{padding:8px}
  .nav{display:flex;overflow-x:auto;gap:5px}
@@ -114,21 +139,60 @@ input,select{padding:10px;border:1px solid var(--input);border-radius:8px;font-s
 </style>
 </head>
 <body>
-<div class="layout">
+
+<!-- CỔNG ĐĂNG NHẬP -->
+<div class="login-wrap" id="loginScreen">
+ <div class="login-card">
+  <div class="login-brand">
+   <h2>X-EduManage</h2>
+   <p>HỆ THỐNG QUẢN LÝ TRUNG TÂM ANH NGỮ</p>
+  </div>
+  <div class="role-tabs" id="roleTabs">
+   <button type="button" class="role-tab active" data-role="admin" onclick="selectLoginRole('admin')">Quản trị</button>
+   <button type="button" class="role-tab" data-role="teacher" onclick="selectLoginRole('teacher')">Giảng viên</button>
+   <button type="button" class="role-tab" data-role="student" onclick="selectLoginRole('student')">Học viên</button>
+   <button type="button" class="role-tab" data-role="parent" onclick="selectLoginRole('parent')">Phụ huynh</button>
+  </div>
+  <div class="login-field">
+   <label for="loginUser">Tên đăng nhập / Mã số</label>
+   <input id="loginUser" value="admin" autocomplete="username" placeholder="Nhập tài khoản...">
+  </div>
+  <div class="login-field">
+   <label for="loginPass">Mật khẩu</label>
+   <input id="loginPass" type="password" value="123456" autocomplete="current-password" placeholder="Nhập mật khẩu...">
+  </div>
+  <div class="err" id="loginErr"></div>
+  <button type="button" class="login-btn" onclick="handleLogin()">Đăng nhập hệ thống</button>
+
+  <div class="demo-box">
+   <strong>Tài khoản trải nghiệm nhanh (Mật khẩu chung: 123456)</strong>
+   <div class="quick-roles">
+    <button type="button" onclick="quickLogin('admin')">🛡 Quản trị viên (admin)</button>
+    <button type="button" onclick="quickLogin('teacher')">👨‍🏫 Giảng viên (gv001)</button>
+    <button type="button" onclick="quickLogin('student')">🎓 Học viên (hv001)</button>
+    <button type="button" onclick="quickLogin('parent')">👪 Phụ huynh (ph001)</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- GIAO DIỆN CHÍNH -->
+<div class="layout" id="appLayout">
 <aside class="sidebar">
  <div class="logo">X-EduManage<small>ENGLISH CENTER MANAGEMENT</small></div>
- <div class="menu-label">TỔNG QUAN</div>
- <nav class="nav">
-  <button class="active" onclick="showPage('dashboard',this)">▦ Tổng quan</button>
-  <button onclick="showPage('students',this)">♙ Học viên</button>
-  <button onclick="showPage('teachers',this)">♧ Giảng viên</button>
-  <button onclick="showPage('classes',this)">▤ Lớp học</button>
-  <button onclick="showPage('courses',this)">▣ Khóa học</button>
-  <button onclick="showPage('schedule',this)">◷ Lịch học</button>
-  <button onclick="showPage('attendance',this)">✓ Điểm danh</button>
-  <button onclick="showPage('homework',this)">✎ Bài tập</button>
-  <button onclick="showPage('tuition',this)">₫ Học phí</button>
-  <button onclick="showPage('reports',this)">▥ Báo cáo</button>
+ <div class="role-pill" id="roleBadge">Quản trị viên</div>
+ <div class="menu-label">CHỨC NĂNG</div>
+ <nav class="nav" id="mainNav">
+  <button data-page="dashboard" class="active" onclick="showPage('dashboard',this)">▦ Tổng quan</button>
+  <button data-page="students" onclick="showPage('students',this)">♙ Học viên</button>
+  <button data-page="teachers" onclick="showPage('teachers',this)">♧ Giảng viên</button>
+  <button data-page="classes" onclick="showPage('classes',this)">▤ Lớp học</button>
+  <button data-page="courses" onclick="showPage('courses',this)">▣ Khóa học</button>
+  <button data-page="schedule" onclick="showPage('schedule',this)">◷ Lịch học</button>
+  <button data-page="attendance" onclick="showPage('attendance',this)">✓ Điểm danh</button>
+  <button data-page="homework" onclick="showPage('homework',this)">✎ Bài tập</button>
+  <button data-page="tuition" onclick="showPage('tuition',this)">₫ Học phí</button>
+  <button data-page="reports" onclick="showPage('reports',this)">▥ Báo cáo</button>
  </nav>
 </aside>
 <main class="main">
@@ -136,25 +200,26 @@ input,select{padding:10px;border:1px solid var(--input);border-radius:8px;font-s
   <strong id="topTitle">Tổng quan</strong>
   <div class="topbar-right">
    <button class="ghost sm" id="themeBtn" onclick="toggleTheme()">🌓 Giao diện</button>
-   <button class="ghost sm" onclick="resetDemoData()">↺ Đặt lại mẫu</button>
-   <div class="profile">Quản trị viên　● Đang hoạt động</div>
+   <button class="ghost sm" id="resetBtn" onclick="resetDemoData()">↺ Đặt lại mẫu</button>
+   <div class="profile" id="profileLabel">Quản trị viên ● Đang hoạt động</div>
+   <button class="danger" onclick="logout()">Đăng xuất</button>
   </div>
  </header>
  <div class="content">
 
  <section class="page active" id="dashboard">
   <div class="heading">
-   <div><h1>Xin chào, Quản trị viên!</h1><div class="subtitle">Tổng quan hoạt động trung tâm Anh ngữ X-EduManage.</div></div>
-   <button class="primary" onclick="showPage('students');openStudentModal()">+ Thêm học viên</button>
+   <div><h1 id="dashGreeting">Xin chào, Quản trị viên!</h1><div class="subtitle" id="dashSub">Tổng quan hoạt động trung tâm Anh ngữ X-EduManage.</div></div>
+   <button class="primary" id="dashPrimaryBtn" onclick="showPage('students');openStudentModal()">+ Thêm học viên</button>
   </div>
   <div class="stats">
-   <div class="card"><div class="stat-label">Tổng học viên</div><div class="stat-value" id="dashStudents">0</div><div class="stat-note">↑ 12% so với tháng trước</div></div>
-   <div class="card"><div class="stat-label">Giảng viên</div><div class="stat-value" id="dashTeachers">0</div><div class="stat-note">Đang giảng dạy</div></div>
-   <div class="card"><div class="stat-label">Lớp đang hoạt động</div><div class="stat-value" id="dashClasses">0</div><div class="stat-note">Trong học kỳ hiện tại</div></div>
-   <div class="card"><div class="stat-label">Doanh thu đã thu</div><div class="stat-value" id="dashRevenue">0đ</div><div class="stat-note">Cập nhật theo phiếu thu</div></div>
+   <div class="card"><div class="stat-label" id="stat1Label">Tổng học viên</div><div class="stat-value" id="dashStudents">0</div><div class="stat-note" id="stat1Note">↑ 12% so với tháng trước</div></div>
+   <div class="card"><div class="stat-label" id="stat2Label">Giảng viên</div><div class="stat-value" id="dashTeachers">0</div><div class="stat-note" id="stat2Note">Đang giảng dạy</div></div>
+   <div class="card"><div class="stat-label" id="stat3Label">Lớp đang hoạt động</div><div class="stat-value" id="dashClasses">0</div><div class="stat-note" id="stat3Note">Trong học kỳ hiện tại</div></div>
+   <div class="card"><div class="stat-label" id="stat4Label">Doanh thu đã thu</div><div class="stat-value" id="dashRevenue">0đ</div><div class="stat-note" id="stat4Note">Cập nhật theo phiếu thu</div></div>
   </div>
   <div class="columns">
-   <div class="card"><h3>Học viên mới gần đây</h3>
+   <div class="card"><h3 id="dashTableTitle">Học viên mới gần đây</h3>
     <div class="table-wrap"><table><thead><tr><th>Học viên</th><th>Khóa học</th><th>Trạng thái</th></tr></thead>
     <tbody id="recentStudents"></tbody></table></div>
    </div>
@@ -163,7 +228,7 @@ input,select{padding:10px;border:1px solid var(--input);border-radius:8px;font-s
  </section>
 
  <section class="page" id="students">
-  <div class="heading"><div><h1>Quản lý học viên</h1><div class="subtitle">Danh sách, đăng ký khóa học và trạng thái học viên.</div></div><button class="primary" onclick="openStudentModal()">+ Thêm học viên</button></div>
+  <div class="heading"><div><h1>Quản lý học viên</h1><div class="subtitle">Danh sách, đăng ký khóa học và trạng thái học viên.</div></div><button class="primary admin-only" onclick="openStudentModal()">+ Thêm học viên</button></div>
   <div class="card">
    <div class="actions">
     <input id="studentSearch" placeholder="Tìm tên, mã hoặc email..." oninput="renderStudents()">
@@ -179,27 +244,27 @@ input,select{padding:10px;border:1px solid var(--input);border-radius:8px;font-s
  </section>
 
  <section class="page" id="teachers">
-  <div class="heading"><div><h1>Quản lý giảng viên</h1><div class="subtitle">Thông tin đội ngũ giảng dạy.</div></div><button class="primary" onclick="openTeacherModal()">+ Thêm giảng viên</button></div>
+  <div class="heading"><div><h1>Quản lý giảng viên</h1><div class="subtitle">Thông tin đội ngũ giảng dạy.</div></div><button class="primary admin-only" onclick="openTeacherModal()">+ Thêm giảng viên</button></div>
   <div class="card"><div class="table-wrap"><table><thead><tr><th>Mã GV</th><th>Họ tên</th><th>Chuyên môn</th><th>Lớp phụ trách</th><th>Thao tác</th></tr></thead><tbody id="teacherTable"></tbody></table></div></div>
  </section>
 
  <section class="page" id="classes">
-  <div class="heading"><div><h1>Quản lý lớp học</h1><div class="subtitle">Theo dõi các lớp đang mở.</div></div><button class="primary" onclick="openClassModal()">+ Tạo lớp</button></div>
+  <div class="heading"><div><h1>Quản lý lớp học</h1><div class="subtitle">Theo dõi các lớp đang mở.</div></div><button class="primary admin-only" onclick="openClassModal()">+ Tạo lớp</button></div>
   <div class="card"><div class="table-wrap"><table><thead><tr><th>Mã lớp</th><th>Tên lớp</th><th>Giảng viên</th><th>Sĩ số</th><th>Phòng</th><th>Thao tác</th></tr></thead><tbody id="classTable"></tbody></table></div></div>
  </section>
 
  <section class="page" id="courses">
-  <div class="heading"><div><h1>Quản lý khóa học</h1><div class="subtitle">Danh mục chương trình đào tạo và học phí.</div></div><button class="primary" onclick="openCourseModal()">+ Thêm khóa học</button></div>
+  <div class="heading"><div><h1>Danh mục khóa học</h1><div class="subtitle">Chương trình đào tạo và học phí niêm yết.</div></div><button class="primary admin-only" onclick="openCourseModal()">+ Thêm khóa học</button></div>
   <div class="course-grid" id="courseGrid"></div>
  </section>
 
  <section class="page" id="schedule">
-  <div class="heading"><div><h1>Lịch học</h1><div class="subtitle">Lịch giảng dạy và học tập.</div></div><button class="primary" onclick="openScheduleModal()">+ Thêm lịch học</button></div>
+  <div class="heading"><div><h1>Lịch học</h1><div class="subtitle">Lịch giảng dạy và học tập tại trung tâm.</div></div><button class="primary admin-only" onclick="openScheduleModal()">+ Thêm lịch học</button></div>
   <div class="card"><ul class="list" id="scheduleList"></ul></div>
  </section>
 
  <section class="page" id="attendance">
-  <div class="heading"><div><h1>Điểm danh</h1><div class="subtitle">Theo dõi chuyên cần của học viên theo lớp và ngày.</div></div><button class="primary" onclick="saveAttendance()">Lưu điểm danh</button></div>
+  <div class="heading"><div><h1>Điểm danh & Chuyên cần</h1><div class="subtitle" id="attSubtitle">Theo dõi chuyên cần của học viên theo lớp và ngày.</div></div><button class="primary staff-only" onclick="saveAttendance()">Lưu điểm danh</button></div>
   <div class="card">
    <div class="actions">
     <select id="attClass" onchange="renderAttendance()"></select>
@@ -210,12 +275,12 @@ input,select{padding:10px;border:1px solid var(--input);border-radius:8px;font-s
  </section>
 
  <section class="page" id="homework">
-  <div class="heading"><div><h1>Bài tập và kết quả</h1><div class="subtitle">Quản lý bài tập, bài kiểm tra và tiến độ chấm.</div></div><button class="primary" onclick="openHomeworkModal()">+ Giao bài tập</button></div>
+  <div class="heading"><div><h1>Bài tập và kết quả</h1><div class="subtitle">Quản lý bài tập, hạn nộp và tiến độ hoàn thành.</div></div><button class="primary staff-only" onclick="openHomeworkModal()">+ Giao bài tập</button></div>
   <div class="card"><div class="table-wrap"><table><thead><tr><th>Bài tập</th><th>Lớp</th><th>Hạn nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="homeworkTable"></tbody></table></div></div>
  </section>
 
  <section class="page" id="tuition">
-  <div class="heading"><div><h1>Quản lý học phí</h1><div class="subtitle">Theo dõi khoản thu và xác nhận thanh toán học phí.</div></div></div>
+  <div class="heading"><div><h1>Quản lý học phí</h1><div class="subtitle">Theo dõi khoản thu và tình trạng thanh toán học phí.</div></div></div>
   <div class="card"><div class="table-wrap"><table><thead><tr><th>Học viên</th><th>Khoản thu</th><th>Số tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="tuitionTable"></tbody></table></div></div>
  </section>
 
@@ -252,9 +317,28 @@ input,select{padding:10px;border:1px solid var(--input);border-radius:8px;font-s
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = 'x_edumanage_v1_data';
+const STORAGE_KEY = 'x_edumanage_v2_data';
 const THEME_KEY = 'x_edumanage_theme';
+const SESSION_KEY = 'x_edumanage_session';
 let toastTimer, currentSaveHandler = null;
+
+const ACCOUNTS = {
+  admin:   { user:'admin', pass:'123456', role:'admin',   roleLabel:'Quản trị viên', name:'Quản trị viên' },
+  gv001:   { user:'gv001', pass:'123456', role:'teacher', roleLabel:'Giảng viên',    name:'Nguyễn Văn An', teacherId:'GV001' },
+  gv002:   { user:'gv002', pass:'123456', role:'teacher', roleLabel:'Giảng viên',    name:'Trần Thị Mai',  teacherId:'GV002' },
+  hv001:   { user:'hv001', pass:'123456', role:'student', roleLabel:'Học viên',      name:'Nguyễn Minh Anh', studentId:'HV001' },
+  hv002:   { user:'hv002', pass:'123456', role:'student', roleLabel:'Học viên',      name:'Trần Hoàng Nam',  studentId:'HV002' },
+  ph001:   { user:'ph001', pass:'123456', role:'parent',  roleLabel:'Phụ huynh',     name:'PH em Nguyễn Minh Anh', childId:'HV001', childName:'Nguyễn Minh Anh' }
+};
+
+const ROLE_PAGES = {
+  admin:   ['dashboard','students','teachers','classes','courses','schedule','attendance','homework','tuition','reports'],
+  teacher: ['dashboard','students','classes','schedule','attendance','homework'],
+  student: ['dashboard','courses','schedule','attendance','homework','tuition'],
+  parent:  ['dashboard','schedule','attendance','homework','tuition']
+};
+
+let currentUser = null;
 
 const DEFAULT_DATA = {
   students: [
@@ -296,6 +380,87 @@ const DEFAULT_DATA = {
 
 let db = loadData();
 
+/* AUTHENTICATION */
+function selectLoginRole(role){
+  document.querySelectorAll('.role-tab').forEach(b=>b.classList.toggle('active', b.dataset.role===role));
+  const defaults = { admin:'admin', teacher:'gv001', student:'hv001', parent:'ph001' };
+  document.getElementById('loginUser').value = defaults[role] || 'admin';
+  document.getElementById('loginPass').value = '123456';
+  document.getElementById('loginErr').textContent = '';
+}
+
+function quickLogin(role){
+  selectLoginRole(role);
+  handleLogin();
+}
+
+function handleLogin(){
+  const u = document.getElementById('loginUser').value.trim().toLowerCase();
+  const p = document.getElementById('loginPass').value;
+  const acc = ACCOUNTS[u];
+  if(!acc || acc.pass !== p){
+    document.getElementById('loginErr').textContent = 'Sai tên đăng nhập hoặc mật khẩu (mật khẩu mẫu: 123456).';
+    return;
+  }
+  currentUser = acc;
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify(acc)); }catch(e){}
+  applyRoleUI();
+  toast('Đăng nhập thành công với vai trò ' + acc.roleLabel + '.');
+}
+
+function logout(){
+  currentUser = null;
+  try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+  document.getElementById('appLayout').classList.remove('ready');
+  document.getElementById('loginScreen').style.display = 'flex';
+  toast('Đã đăng xuất.');
+}
+
+function applyRoleUI(){
+  if(!currentUser) return;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appLayout').classList.add('ready');
+
+  const role = currentUser.role;
+  const allowed = ROLE_PAGES[role] || ROLE_PAGES.admin;
+  document.getElementById('roleBadge').textContent = currentUser.roleLabel;
+  document.getElementById('profileLabel').textContent = `${currentUser.name} (${currentUser.roleLabel}) ● Online`;
+
+  document.querySelectorAll('#mainNav button').forEach(btn=>{
+    btn.classList.toggle('hidden', !allowed.includes(btn.dataset.page));
+  });
+
+  document.querySelectorAll('.admin-only').forEach(el=>{
+    el.style.display = role === 'admin' ? '' : 'none';
+  });
+  document.querySelectorAll('.staff-only').forEach(el=>{
+    el.style.display = (role === 'admin' || role === 'teacher') ? '' : 'none';
+  });
+  document.getElementById('resetBtn').style.display = role === 'admin' ? '' : 'none';
+
+  const primaryBtn = document.getElementById('dashPrimaryBtn');
+  if(role === 'admin'){
+    primaryBtn.style.display = '';
+    primaryBtn.textContent = '+ Thêm học viên';
+    primaryBtn.onclick = ()=>{ showPage('students'); openStudentModal(); };
+  } else if(role === 'teacher'){
+    primaryBtn.style.display = '';
+    primaryBtn.textContent = '✓ Điểm danh lớp';
+    primaryBtn.onclick = ()=>showPage('attendance');
+  } else if(role === 'student'){
+    primaryBtn.style.display = '';
+    primaryBtn.textContent = '✎ Xem bài tập';
+    primaryBtn.onclick = ()=>showPage('homework');
+  } else {
+    primaryBtn.style.display = '';
+    primaryBtn.textContent = '₫ Xem học phí của con';
+    primaryBtn.onclick = ()=>showPage('tuition');
+  }
+
+  showPage('dashboard');
+  renderAll();
+}
+
 function loadData(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -330,15 +495,13 @@ function formatCompactVND(num){
 
 function showPage(id,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  const target = document.getElementById(id);
+  if(target) target.classList.add('active');
   document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
-  if(!btn){
-    const idx=['dashboard','students','teachers','classes','courses','schedule','attendance','homework','tuition','reports'].indexOf(id);
-    btn=document.querySelectorAll('.nav button')[idx];
-  }
-  if(btn)btn.classList.add('active');
+  if(!btn) btn = document.querySelector(`#mainNav button[data-page="${id}"]`);
+  if(btn) btn.classList.add('active');
   const names={dashboard:'Tổng quan',students:'Học viên',teachers:'Giảng viên',classes:'Lớp học',courses:'Khóa học',schedule:'Lịch học',attendance:'Điểm danh',homework:'Bài tập',tuition:'Học phí',reports:'Báo cáo'};
-  document.getElementById('topTitle').textContent=names[id];
+  document.getElementById('topTitle').textContent=names[id] || 'Tổng quan';
 }
 
 function toast(msg){
@@ -448,6 +611,7 @@ function deleteStudent(id){
 }
 
 function renderStudents(){
+  const isAdmin = currentUser?.role === 'admin';
   const q = (document.getElementById('studentSearch')?.value || '').toLowerCase().trim();
   const f = document.getElementById('studentStatusFilter')?.value || '';
   const filtered = db.students.filter(s=>{
@@ -457,20 +621,25 @@ function renderStudents(){
   });
   document.getElementById('studentTable').innerHTML = filtered.map(s=>{
     const badgeClass = s.status === 'Đang học' ? 'status' : 'status pending';
+    const actions = isAdmin
+      ? `<button class="ghost sm" onclick="openStudentModal('${escapeHtml(s.id)}')">Sửa</button>
+         <button class="danger" onclick="deleteStudent('${escapeHtml(s.id)}')">Xóa</button>`
+      : `<span style="color:var(--muted);font-size:12px">Chỉ xem</span>`;
     return `<tr>
       <td>${escapeHtml(s.id)}</td>
       <td>${escapeHtml(s.name)}</td>
       <td>${escapeHtml(s.email)}</td>
       <td>${escapeHtml(s.course)}</td>
       <td><span class="${badgeClass}">${escapeHtml(s.status)}</span></td>
-      <td>
-        <button class="ghost sm" onclick="openStudentModal('${escapeHtml(s.id)}')">Sửa</button>
-        <button class="danger" onclick="deleteStudent('${escapeHtml(s.id)}')">Xóa</button>
-      </td>
+      <td>${actions}</td>
     </tr>`;
   }).join('') || `<tr><td colspan="6" style="color:var(--muted)">Không tìm thấy học viên phù hợp.</td></tr>`;
 
-  document.getElementById('recentStudents').innerHTML = db.students.slice(-5).reverse().map(s=>{
+  let dashList = db.students.slice(-5).reverse();
+  if(currentUser?.role === 'student') dashList = db.students.filter(s=>s.id===currentUser.studentId);
+  if(currentUser?.role === 'parent')  dashList = db.students.filter(s=>s.id===currentUser.childId);
+
+  document.getElementById('recentStudents').innerHTML = dashList.map(s=>{
     const badgeClass = s.status === 'Đang học' ? 'status' : 'status pending';
     return `<tr><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.course)}</td><td><span class="${badgeClass}">${escapeHtml(s.status)}</span></td></tr>`;
   }).join('');
@@ -541,12 +710,14 @@ function deleteClass(id){
 }
 
 function renderClasses(){
+  const isAdmin = currentUser?.role === 'admin';
   document.getElementById('classTable').innerHTML = db.classes.map(c=>`<tr>
     <td>${escapeHtml(c.id)}</td><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.teacher)}</td>
     <td>${c.enrolled}/${c.capacity}</td><td>${escapeHtml(c.room)}</td>
-    <td>
-      <button class="ghost sm" onclick="openClassModal('${escapeHtml(c.id)}')">Sửa</button>
-      <button class="danger" onclick="deleteClass('${escapeHtml(c.id)}')">Xóa</button>
+    <td>${isAdmin
+      ? `<button class="ghost sm" onclick="openClassModal('${escapeHtml(c.id)}')">Sửa</button>
+         <button class="danger" onclick="deleteClass('${escapeHtml(c.id)}')">Xóa</button>`
+      : `<button class="ghost sm" onclick="showPage('attendance')">Điểm danh</button>`}
     </td>
   </tr>`).join('');
 }
@@ -577,13 +748,15 @@ function deleteCourse(id){
 }
 
 function renderCourses(){
+  const isAdmin = currentUser?.role === 'admin';
   document.getElementById('courseGrid').innerHTML = db.courses.map(cr=>`<div class="card course-card">
     <h3>${escapeHtml(cr.name)}</h3>
     <p>${escapeHtml(cr.duration)}</p>
     <b>${formatVND(cr.fee)}</b>
-    <div class="course-foot">
-      <button class="ghost sm" onclick="openCourseModal('${escapeHtml(cr.id)}')">Sửa</button>
-      <button class="danger" onclick="deleteCourse('${escapeHtml(cr.id)}')">Xóa</button>
+    <div class="course-foot">${isAdmin
+      ? `<button class="ghost sm" onclick="openCourseModal('${escapeHtml(cr.id)}')">Sửa</button>
+         <button class="danger" onclick="deleteCourse('${escapeHtml(cr.id)}')">Xóa</button>`
+      : `<button class="ghost sm" onclick="toast('Liên hệ quầy tư vấn để đăng ký thêm khóa học.')">Đăng ký tư vấn</button>`}
     </div>
   </div>`).join('');
 }
@@ -612,9 +785,10 @@ function deleteSchedule(id){
 }
 
 function renderSchedule(){
+  const isAdmin = currentUser?.role === 'admin';
   const html = db.schedules.map(s=>`<li>
     <div>${escapeHtml(s.day)} – ${escapeHtml(s.course)}<span>${escapeHtml(s.time)} · ${escapeHtml(s.room)}</span></div>
-    <button class="danger" onclick="deleteSchedule('${escapeHtml(s.id)}')">Xóa</button>
+    ${isAdmin ? `<button class="danger" onclick="deleteSchedule('${escapeHtml(s.id)}')">Xóa</button>` : ''}
   </li>`).join('');
   document.getElementById('scheduleList').innerHTML = html;
   document.getElementById('dashSchedule').innerHTML = db.schedules.slice(0,3).map(s=>`<li>
@@ -634,21 +808,30 @@ function initAttendanceControls(){
 
 function renderAttendance(){
   initAttendanceControls();
+  const role = currentUser?.role || 'admin';
+  const canEdit = role === 'admin' || role === 'teacher';
   const cls = document.getElementById('attClass').value || '';
   const date = document.getElementById('attDate').value || 'default';
   const key = cls + '__' + date;
   const savedMap = db.attendance[key] || {};
-  document.getElementById('attendanceTable').innerHTML = db.students.map(s=>{
+
+  let list = db.students;
+  if(role === 'student') list = db.students.filter(s=>s.id===currentUser.studentId);
+  if(role === 'parent')  list = db.students.filter(s=>s.id===currentUser.childId);
+
+  document.getElementById('attendanceTable').innerHTML = list.map(s=>{
     const st = savedMap[s.id] || 'Có mặt';
+    const badge = st === 'Có mặt' ? 'status' : (st === 'Muộn' ? 'status pending' : 'status overdue');
+    const control = canEdit
+      ? `<select data-sid="${escapeHtml(s.id)}" class="att-select">
+          ${['Có mặt','Vắng','Muộn'].map(opt=>`<option ${st===opt?'selected':''}>${opt}</option>`).join('')}
+        </select>`
+      : `<span class="${badge}">${escapeHtml(st)}</span>`;
     return `<tr>
       <td>${escapeHtml(s.id)}</td>
       <td>${escapeHtml(s.name)}</td>
       <td>${escapeHtml(s.course)}</td>
-      <td>
-        <select data-sid="${escapeHtml(s.id)}" class="att-select">
-          ${['Có mặt','Vắng','Muộn'].map(opt=>`<option ${st===opt?'selected':''}>${opt}</option>`).join('')}
-        </select>
-      </td>
+      <td>${control}</td>
     </tr>`;
   }).join('');
 }
@@ -689,21 +872,38 @@ function toggleHomeworkStatus(id){
   saveData(); toast('Đã cập nhật trạng thái bài tập.');
 }
 
+function submitStudentHomework(id){
+  const hw = db.homework.find(x=>x.id===id);
+  if(!hw) return;
+  hw.status = 'Đang chấm';
+  saveData(); toast('Đã nộp bài "' + hw.title + '" cho giảng viên.');
+}
+
 function deleteHomework(id){
   db.homework = db.homework.filter(x=>x.id!==id);
   saveData(); toast('Đã xóa bài tập.');
 }
 
 function renderHomework(){
+  const role = currentUser?.role || 'admin';
+  const isStaff = role === 'admin' || role === 'teacher';
   document.getElementById('homeworkTable').innerHTML = db.homework.map(hw=>{
     const cls = hw.status === 'Đã giao' ? 'status' : 'status pending';
+    let act = '';
+    if(isStaff){
+      act = `<button class="ghost sm" onclick="toggleHomeworkStatus('${escapeHtml(hw.id)}')">Đổi trạng thái</button>
+             <button class="danger" onclick="deleteHomework('${escapeHtml(hw.id)}')">Xóa</button>`;
+    } else if(role === 'student'){
+      act = hw.status === 'Đã giao'
+        ? `<button class="primary sm" onclick="submitStudentHomework('${escapeHtml(hw.id)}')">Nộp bài</button>`
+        : `<span style="color:var(--muted);font-size:12px">Đã nộp</span>`;
+    } else {
+      act = `<span style="color:var(--muted);font-size:12px">Theo dõi</span>`;
+    }
     return `<tr>
       <td>${escapeHtml(hw.title)}</td><td>${escapeHtml(hw.className)}</td><td>${escapeHtml(hw.due)}</td>
       <td><span class="${cls}">${escapeHtml(hw.status)}</span></td>
-      <td>
-        <button class="ghost sm" onclick="toggleHomeworkStatus('${escapeHtml(hw.id)}')">Đổi trạng thái</button>
-        <button class="danger" onclick="deleteHomework('${escapeHtml(hw.id)}')">Xóa</button>
-      </td>
+      <td>${act}</td>
     </tr>`;
   }).join('');
 }
@@ -718,28 +918,73 @@ function toggleTuitionPaid(id){
 }
 
 function renderTuition(){
-  document.getElementById('tuitionTable').innerHTML = db.tuition.map(t=>`<tr>
+  const role = currentUser?.role || 'admin';
+  const isAdmin = role === 'admin';
+  let list = db.tuition;
+  if(role === 'student') list = db.tuition.filter(t=>t.student === currentUser.name);
+  if(role === 'parent')  list = db.tuition.filter(t=>t.student === currentUser.childName);
+
+  document.getElementById('tuitionTable').innerHTML = list.map(t=>`<tr>
     <td>${escapeHtml(t.student)}</td>
     <td>${escapeHtml(t.course)}</td>
     <td>${formatVND(t.amount)}</td>
     <td><span class="status ${t.paid?'':'pending'}">${t.paid?'Đã thanh toán':'Chưa thanh toán'}</span></td>
-    <td>
-      <button class="ghost sm" onclick="toggleTuitionPaid('${escapeHtml(t.id)}')">${t.paid?'Hủy xác nhận':'Xác nhận thanh toán'}</button>
+    <td>${isAdmin
+      ? `<button class="ghost sm" onclick="toggleTuitionPaid('${escapeHtml(t.id)}')">${t.paid?'Hủy xác nhận':'Xác nhận thanh toán'}</button>`
+      : (t.paid ? `<span style="color:var(--good);font-size:12px">Hoàn tất</span>` : `<button class="primary sm" onclick="toast('Vui lòng chuyển khoản hoặc đóng học phí tại quầy lễ tân.')">Hướng dẫn đóng</button>`)}
     </td>
   </tr>`).join('');
 }
 
 /* DASHBOARD & REPORTS */
 function renderStatsAndReports(){
+  const role = currentUser?.role || 'admin';
   const totalStudents = db.students.length;
   const totalTeachers = db.teachers.length;
   const totalClasses = db.classes.length;
   const paidRevenue = db.tuition.filter(t=>t.paid).reduce((sum,t)=>sum + Number(t.amount||0), 0);
 
-  document.getElementById('dashStudents').textContent = totalStudents.toLocaleString('vi-VN');
-  document.getElementById('dashTeachers').textContent = totalTeachers;
-  document.getElementById('dashClasses').textContent = totalClasses;
-  document.getElementById('dashRevenue').textContent = formatCompactVND(paidRevenue);
+  document.getElementById('dashGreeting').textContent = `Xin chào, ${currentUser ? currentUser.name : 'Quản trị viên'}!`;
+
+  if(role === 'admin'){
+    document.getElementById('dashSub').textContent = 'Tổng quan hoạt động trung tâm Anh ngữ X-EduManage.';
+    document.getElementById('stat1Label').textContent = 'Tổng học viên';
+    document.getElementById('dashStudents').textContent = totalStudents.toLocaleString('vi-VN');
+    document.getElementById('stat2Label').textContent = 'Giảng viên';
+    document.getElementById('dashTeachers').textContent = totalTeachers;
+    document.getElementById('stat3Label').textContent = 'Lớp đang hoạt động';
+    document.getElementById('dashClasses').textContent = totalClasses;
+    document.getElementById('stat4Label').textContent = 'Doanh thu đã thu';
+    document.getElementById('dashRevenue').textContent = formatCompactVND(paidRevenue);
+    document.getElementById('dashTableTitle').textContent = 'Học viên mới gần đây';
+  } else if(role === 'teacher'){
+    document.getElementById('dashSub').textContent = 'Cổng giảng viên — Lịch dạy, điểm danh và giao bài tập.';
+    document.getElementById('stat1Label').textContent = 'Học viên phụ trách';
+    document.getElementById('dashStudents').textContent = totalStudents;
+    document.getElementById('stat2Label').textContent = 'Lớp giảng dạy';
+    document.getElementById('dashTeachers').textContent = db.classes.filter(c=>c.teacher===currentUser.name).length || 1;
+    document.getElementById('stat3Label').textContent = 'Bài tập đã giao';
+    document.getElementById('dashClasses').textContent = db.homework.length;
+    document.getElementById('stat4Label').textContent = 'Buổi dạy trong tuần';
+    document.getElementById('dashRevenue').textContent = db.schedules.length + ' buổi';
+    document.getElementById('dashTableTitle').textContent = 'Danh sách học viên trong lớp';
+  } else {
+    const targetName = role === 'parent' ? currentUser.childName : currentUser.name;
+    const myTuition = db.tuition.filter(t=>t.student===targetName);
+    const unpaid = myTuition.filter(t=>!t.paid).reduce((s,t)=>s+Number(t.amount||0),0);
+    document.getElementById('dashSub').textContent = role === 'parent'
+      ? `Cổng phụ huynh — Theo dõi học tập & học phí của em ${targetName}.`
+      : 'Cổng học viên — Theo dõi lịch học, bài tập và học phí cá nhân.';
+    document.getElementById('stat1Label').textContent = 'Khóa đang học';
+    document.getElementById('dashStudents').textContent = myTuition.length || 1;
+    document.getElementById('stat2Label').textContent = 'Bài tập hiện có';
+    document.getElementById('dashTeachers').textContent = db.homework.length;
+    document.getElementById('stat3Label').textContent = 'Tỷ lệ chuyên cần';
+    document.getElementById('dashClasses').textContent = '96%';
+    document.getElementById('stat4Label').textContent = 'Học phí còn nợ';
+    document.getElementById('dashRevenue').textContent = formatCompactVND(unpaid);
+    document.getElementById('dashTableTitle').textContent = 'Thông tin khóa học của học viên';
+  }
 
   document.getElementById('repStudents').textContent = totalStudents.toLocaleString('vi-VN');
   document.getElementById('repClasses').textContent = totalClasses;
@@ -788,11 +1033,20 @@ function renderAll(){
   renderStatsAndReports();
 }
 
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeModal();
+  if(e.key==='Enter' && document.getElementById('loginScreen').style.display !== 'none') handleLogin();
+});
 document.getElementById('modalOverlay').addEventListener('click', e=>{ if(e.target.id==='modalOverlay') closeModal(); });
 
 initTheme();
-renderAll();
+try{
+  const savedSess = localStorage.getItem(SESSION_KEY);
+  if(savedSess){
+    currentUser = JSON.parse(savedSess);
+    applyRoleUI();
+  }
+}catch(e){}
 </script>
 </body>
 </html>
